@@ -34,6 +34,7 @@ class Drone:
     speed_ms: float = 12.0
     cruise_w: float = 180.0  # seyir gücü
     hover_w: float = 220.0  # bekleme/görev gücü
+    start: tuple[float, float] | None = None  # None ise depot; görev ortasında yeniden planlama için
 
 
 @dataclass(frozen=True)
@@ -91,10 +92,15 @@ def plan(
     if n_t == 0:
         return Plan({d.id: [] for d in drones}, {d.id: 0.0 for d in drones}, [], 0, factor)
 
-    coords = [(t.x, t.y) for t in tasks] + [d.depot for d in drones]
+    coords = (
+        [(t.x, t.y) for t in tasks]
+        + [d.start or d.depot for d in drones]
+        + [d.depot for d in drones]
+    )
     n_nodes = len(coords)
     starts = [n_t + i for i in range(len(drones))]
-    mgr = pywrapcp.RoutingIndexManager(n_nodes, len(drones), starts, starts)
+    ends = [n_t + len(drones) + i for i in range(len(drones))]
+    mgr = pywrapcp.RoutingIndexManager(n_nodes, len(drones), starts, ends)
     routing = pywrapcp.RoutingModel(mgr)
 
     # Maliyet: mesafe (cm, tam sayı)
@@ -165,7 +171,7 @@ def plan(
 
 def _route_legs(route: list[str], drone: Drone, by_id: dict[str, Task]):
     """Gerçek (şişirilmemiş) enerji bacakları: görev başına (bacak+görev) ve dönüş."""
-    pos = drone.depot
+    pos = drone.start or drone.depot
     legs: list[float] = []
     for tid in route:
         t = by_id[tid]

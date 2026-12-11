@@ -34,6 +34,38 @@ print(p.routes, p.confidence, p.verdict())
     Naive plan  : confidence 66%  -> RISKY
     Robust plan : confidence 99.9% -> SAFE   (same total task value)
 
+## End-to-end mission demo (fleetplan + telemetrycrypt)
+
+Three drones, tight batteries, one motor fault, a lossy radio link (30% packet loss) and an
+attacker who replays and forges packets. Drones send AES-GCM encrypted telemetry
+([telemetrycrypt](https://github.com/leoncyprus/telemetrycrypt)); the ground station detects the
+fault from telemetry, isolates the drone (return home) and re-plans the remaining tasks from
+the drones' current positions with a confidence score.
+
+    pip install .[demo]
+    PYTHONPATH=src python examples/mission_demo.py     # full output in docs/demo_output.txt
+
+Results over 40 random wind/packet-loss scenarios (same scenarios for both modes):
+
+| metric | no re-planning | adaptive ground station |
+|---|---|---|
+| mean completed task value (of 171) | 168.0 | 162.2 |
+| drones lost per mission | 0.75 | 0.40 |
+| wasted duplicate tasks per mission | 0.00 | 0.70 |
+
+The trade-off is real: adaptive mode gives up about 6 value points on average to save about
+0.35 drones per mission. It wins if a lost drone costs more than ~17 value points (a task is
+worth 12.2 on average). Duplicates come from stale knowledge after lost packets.
+
+Telemetry security in the same runs: 80 attacker packets injected, 80 rejected (40 replays,
+40 forged sequence numbers). Overhead is 49 bytes per packet and ~18 microseconds for
+encrypt plus decrypt. Re-planning takes about 0.7 s on 2 CPU cores and keeps the fleet
+confidence near 98%.
+
+Limits of this demo: simulated physics (2D, lognormal wind, fixed fault multiplier), the
+command channel to the ground-isolated drone is assumed reliable, and results depend on the
+assumed scenario, not on real flight data.
+
 ## Limits
 
 - 2D flat-world energy model; no wind direction, altitude, payload or battery aging.

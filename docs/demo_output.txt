@@ -1,0 +1,26 @@
+== BAŞLANGIÇ PLANI ==
+görev değeri=171, güven=%97.2, bırakılan=[]
+  d1: ['t5', 't6', 't3', 't7', 't2']
+  d2: ['t8', 't13', 't9', 't12', 't10']
+  d3: ['t4', 't11', 't0', 't1']
+
+== TEK SENARYO (rüzgâr tohumu 0), uyarlanabilir yer istasyonu ==
+  tur 3: d2 motor arızası (tüketim x1.8)
+  tur 3: yer istasyonu d2 sağlık=0.3 -> İZOLE, eve dön
+  tur 3: yeniden plan 2 drone, 6 görev, güven=%96.5, bırakılan=['t0']
+  sonuç: değer=171/171, kayıp=[], tekrar edilen paket reddi=1, bozuk paket reddi=1
+
+== 40 FARKLI RÜZGÂR/KAYIP SENARYOSU ==
+  metrik                               plansız   uyarlanabilir
+  ortalama tamamlanan değer              168.0           162.2
+  kaybedilen drone / görev                0.75            0.40
+  boşa tekrarlanan görev / görev          0.00            0.70
+
+  Takas: uyarlanabilir mod ortalama 5.8 puan görev değerinden vazgeçip 0.35 drone kurtarıyor.
+  Kayıp bir drone 17 puandan pahalıysa uyarlanabilir mod kazanır (bir görev ortalama 12.2 puan).
+
+== ŞİFRELİ TELEMETRİ (telemetrycrypt) ==
+  gönderilen paket=660, kanalda kaybolan=208
+  saldırgan paketi=80, reddedilen: tekrar=40, sahte/bozuk=40
+  paket başına ek yük=49 bayt, şifreleme+çözme ort.=18 µs
+  yeniden planlama süresi ort.=678 ms, yeniden plan güveni ort.=%98.0
