@@ -117,7 +117,7 @@ Görev sonucu iki modda aynıdır; fark güvenliktedir. Sabit anahtarda kayıtl�
 
 ## PX4 loglarından kalibrasyon
 
-`fleetplan.px4`, PX4 `.ulg` loglarından (`battery_status` ve `estimator_wind` konuları) uçuş başına harcanan enerjiyi ve ortalama rüzgârı çıkarır; `calibrate_from_flights` planlayıcının öngördüğü enerjiyle gerçeği karşılaştırıp `bias` ve `wind_sigma` üretir (`pip install ".[px4]"`).
+`fleetplan.px4`, PX4 `.ulg` loglarından (`battery_status` ve `wind_estimate` konuları) uçuş başına harcanan enerjiyi ve ortalama rüzgârı çıkarır; `calibrate_from_flights` planlayıcının öngördüğü enerjiyle gerçeği karşılaştırıp `bias` ve `wind_sigma` üretir (`pip install ".[px4]"`).
 
 ```python
 from fleetplan.px4 import summarize_file, calibrate_from_flights
@@ -125,4 +125,4 @@ flights = [summarize_file(p) for p in ["a.ulg", "b.ulg"]]
 unc = calibrate_from_flights(flights, predict_wh=lambda f: planner_estimate(f))
 ```
 
-Durum: okuyucu ve kalibrasyon sentetik log nesneleriyle test edildi (bilinen bias ve sigma geri bulunuyor). Gerçek bir `.ulg` dosyasıyla henüz çalıştırılmadı; alan adları PX4 sürümüne göre değişebilir.
+Durum: sentetik log nesneleriyle test edildi (bilinen bias/sigma geri bulunuyor) ve PX4'ün halka açık veritabanından indirilen 17 gerçek multikopter logu (+6 pyulog örneği) ile denendi. Bunlardan yalnızca 3'ünde inandırıcı enerji verisi çıktı (234 W, 17 W ve 92 W ortalama güç); 14'ü akım sensörü olmadığı, çok kısa ya da sentetik olduğu için reddedildi, ve hiçbirinde çalışan bir rüzgâr tahmini yoktu (hepsi 0). Yani halka açık loglar rüzgâr kalibrasyonu için zayıf; kendi uçuşlarınızın (akım sensörlü, EKF2 rüzgâr tahminli) logları gerekir. Gerçek kalibrasyon ayrıca her uçuşun planlayıcıdaki öngörüsünü (`predict_wh`) gerektirir; bu eşleme henüz yapılmadı.

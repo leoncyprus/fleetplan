@@ -60,3 +60,14 @@ def test_calibration_recovers_known_bias():
     u = calibrate_from_flights(flights, lambda f: pred)
     assert u.bias == pytest.approx(0.15, abs=0.02)
     assert u.wind_sigma == pytest.approx(0.08, abs=0.02)
+
+
+def test_implausible_power_rejected():
+    with pytest.raises(ValueError):
+        summarize(_log(wh=0.001))  # akım sensörü yok: ~0 Wh
+    with pytest.raises(ValueError):
+        summarize(_log(wh=500000.0))  # sentetik/bozuk: 150 kW
+
+
+def test_zero_wind_estimate_means_no_estimate():
+    assert summarize(_log(wind=(0.0, 0.0))).mean_wind_ms is None
