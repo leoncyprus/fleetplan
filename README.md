@@ -59,3 +59,7 @@ Prints the plan as JSON; exit code 0 if the target confidence is met, 1 if not, 
 from fleetplan import calibrate_uncertainty
 unc = calibrate_uncertainty(observed_wh=[...], predicted_wh=[...])  # one pair per flight
 ```
+
+## License
+
+MIT, see LICENSE.
