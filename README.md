@@ -14,6 +14,15 @@ until a target confidence (default 95%) is met.
 - Uncertainty model: shared wind multiplier plus independent per-leg noise (lognormal)
 - Output: routes, dropped tasks, fleet confidence, per-drone confidence, expected value, verdict
 
+## At a glance
+
+- Problem: a fleet plan is only useful if you know how likely it is to finish. fleetplan answers that number first, then raises the safety margin until the target (default 95%) is met.
+- Try it in one minute: `pip install .[test,demo]` then `PYTHONPATH=src python examples/mission_demo.py`. Output is saved in `docs/demo_output.txt`.
+- Example result (simulation): the naive plan finishes 66% of the time, the robust plan 99.9%, for the same total task value.
+- Use cases it was built around: multi-drone survey, inspection and search-and-rescue style tasks where batteries and wind decide success.
+- Honest limits: simulation only, nothing has flown, and the encrypted-telemetry handshake is unaudited. See Status and Open work below.
+- Author: [leoncyprus](https://github.com/leoncyprus). Issues and pull requests are welcome; if you fly PX4 and can share a log with a current sensor, that is the most useful contribution.
+
 ## Status
 
 - Works and is tested (29 tests, CI on Python 3.10/3.12/3.13): multi-drone planning with per-drone batteries, valued tasks, Monte Carlo confidence, mid-mission replanning, the encrypted-telemetry mission demo in both key modes.
