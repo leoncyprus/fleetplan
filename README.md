@@ -14,6 +14,15 @@ until a target confidence (default 95%) is met.
 - Uncertainty model: shared wind multiplier plus independent per-leg noise (lognormal)
 - Output: routes, dropped tasks, fleet confidence, per-drone confidence, expected value, verdict
 
+## Status
+
+- Works and is tested (29 tests, CI on Python 3.10/3.12/3.13): multi-drone planning with per-drone batteries, valued tasks, Monte Carlo confidence, mid-mission replanning, the encrypted-telemetry mission demo in both key modes.
+- Measured, in simulation only: the demo results below (40 seeds). Nothing here has flown.
+- Not done: calibration against real flights. The PX4 log reader works on real public logs, but only 3 of 23 had usable energy data and none had a working wind estimate, and planner predictions are not yet mapped to individual flights.
+- Not audited: the handshake in `telemetrycrypt` is an unaudited design; use an audited Noise implementation for anything real.
+
+Architecture: [docs/architecture.md](docs/architecture.md). Companion library: [telemetrycrypt](https://github.com/leoncyprus/telemetrycrypt).
+
 ## Install and run
 
     pip install .[test]
