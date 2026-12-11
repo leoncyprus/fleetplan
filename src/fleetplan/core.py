@@ -40,6 +40,7 @@ class Drone:
 class Uncertainty:
     wind_sigma: float = 0.15  # görev boyunca ortak tüketim çarpanı (lognormal sigma)
     leg_sigma: float = 0.05  # her bacak için bağımsız gürültü
+    bias: float = 0.0  # ortak çarpanın log-ortalaması (>0: model tüketimi düşük tahmin ediyor)
 
 
 @dataclass
@@ -76,8 +77,12 @@ def plan(
     drones: Sequence[Drone],
     factor: float = 1.0,
     time_limit_s: float = 0.4,
+    balance: float = 0.0,
 ) -> Plan:
-    """Enerji kısıtlı rota planı. `factor` > 1 ise tüketim bu katsayıyla şişirilir."""
+    """Enerji kısıtlı rota planı. `factor` > 1 ise tüketim bu katsayıyla şişirilir.
+
+    `balance` > 0 ise en uzun ve en kısa rota arasındaki enerji farkı cezalandırılır
+    (yük dengeleme; tek drone'a yığılmayı önler)."""
     if not drones:
         raise ValueError("en az bir drone gerekli")
     if factor <= 0:
@@ -117,6 +122,9 @@ def plan(
     routing.AddDimensionWithVehicleTransitAndCapacity(
         energy_cbs, 0, [int(d.battery_wh * 1000) for d in drones], True, "energy"
     )
+
+    if balance > 0:
+        routing.GetDimensionOrDie("energy").SetGlobalSpanCostCoefficient(int(balance * 1000))
 
     for k, t in enumerate(tasks):
         routing.AddDisjunction([mgr.NodeToIndex(k)], int(t.value) * 1_000_000)
@@ -178,7 +186,7 @@ def evaluate(
     """Monte Carlo: planın belirsizlik altında güvenle bitme olasılığı."""
     rng = np.random.default_rng(seed)
     by_id = {t.id: t for t in tasks}
-    wind = rng.lognormal(0.0, unc.wind_sigma, size=n)  # tüm filo için ortak
+    wind = rng.lognormal(unc.bias, unc.wind_sigma, size=n)  # tüm filo için ortak
     ok_all = np.ones(n, dtype=bool)
     exp_value = 0.0
     per: dict[str, float] = {}
@@ -208,18 +216,50 @@ def plan_with_confidence(
     drones: Sequence[Drone],
     unc: Uncertainty = Uncertainty(),
     target: float = 0.95,
-    factors: Sequence[float] = tuple(round(1.0 + 0.05 * i, 2) for i in range(13)),
+    max_factor: float = 2.0,
+    iterations: int = 6,
     n: int = 5000,
     seed: int = 0,
     time_limit_s: float = 0.4,
+    balance: float = 0.0,
 ) -> Plan:
-    """Hedef güveni sağlayan EN DEĞERLİ planı döndürür; sağlanamazsa en güvenlisini."""
-    best: Plan | None = None
-    for f in factors:
-        p = evaluate(plan(tasks, drones, f, time_limit_s), tasks, drones, unc, n, seed)
-        if p.confidence is not None and p.confidence >= target:
-            return p
-        if best is None or (p.confidence or 0) > (best.confidence or 0):
-            best = p
-    assert best is not None
+    """Hedef güveni sağlayan en küçük planlama katsayısını ikili aramayla bulur.
+
+    Güven katsayıyla (kabaca) artar. Hedef sağlanamazsa en güvenli plan döner.
+    """
+
+    def run(f: float) -> Plan:
+        return evaluate(plan(tasks, drones, f, time_limit_s, balance), tasks, drones, unc, n, seed)
+
+    lo, hi = 1.0, max_factor
+    first = run(lo)
+    if (first.confidence or 0) >= target:
+        return first
+    top = run(hi)
+    if (top.confidence or 0) < target:
+        return top if (top.confidence or 0) >= (first.confidence or 0) else first
+    best = top
+    for _ in range(iterations):
+        mid = (lo + hi) / 2
+        p = run(mid)
+        if (p.confidence or 0) >= target:
+            best, hi = p, mid
+        else:
+            lo = mid
     return best
+
+
+def calibrate_uncertainty(observed_wh: Sequence[float], predicted_wh: Sequence[float]) -> Uncertainty:
+    """Uçuş loglarından belirsizlik parametrelerini tahmin eder.
+
+    Her uçuş için gerçek/öngörülen enerji oranının logaritması alınır:
+    ortalaması `bias`, standart sapması `wind_sigma` olur (en az iki uçuş gerekir).
+    `leg_sigma` loglarda bacak ayrıntısı olmadığından varsayılan kalır.
+    """
+    obs, pred = np.asarray(observed_wh, float), np.asarray(predicted_wh, float)
+    if obs.shape != pred.shape or obs.size < 2:
+        raise ValueError("en az iki eşleşen uçuş gerekli")
+    if (obs <= 0).any() or (pred <= 0).any():
+        raise ValueError("enerji değerleri pozitif olmalı")
+    r = np.log(obs / pred)
+    return Uncertainty(wind_sigma=float(r.std(ddof=1)), bias=float(r.mean()))

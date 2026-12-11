@@ -81,3 +81,64 @@ def test_empty_tasks_and_bad_input():
         plan(make_tasks(), [])
     with pytest.raises(ValueError):
         plan(make_tasks(), DRONES, factor=0)
+
+
+def test_balance_spreads_work():
+    tasks = make_tasks()
+    plain = plan(tasks, DRONES, 1.0)
+    bal = plan(tasks, DRONES, 1.0, balance=2.0)
+    used = lambda p: sum(1 for r in p.routes.values() if r)
+    assert used(bal) >= used(plain)
+    assert bal.total_value >= plain.total_value - 10
+
+
+def test_bisection_not_overly_conservative():
+    tasks = make_tasks()
+    p = plan_with_confidence(tasks, DRONES, Uncertainty(0.2, 0.08), target=0.95)
+    assert p.confidence >= 0.95 and p.factor <= 2.0
+
+
+def test_calibrate_recovers_parameters():
+    import numpy as np
+    from fleetplan import calibrate_uncertainty
+
+    rng = np.random.default_rng(0)
+    pred = rng.uniform(20, 50, 400)
+    obs = pred * rng.lognormal(0.10, 0.18, 400)
+    u = calibrate_uncertainty(obs, pred)
+    assert abs(u.bias - 0.10) < 0.03 and abs(u.wind_sigma - 0.18) < 0.03
+
+
+def test_calibrate_bad_input():
+    from fleetplan import calibrate_uncertainty
+
+    with pytest.raises(ValueError):
+        calibrate_uncertainty([1.0], [1.0])
+    with pytest.raises(ValueError):
+        calibrate_uncertainty([1.0, -2.0], [1.0, 2.0])
+
+
+def test_positive_bias_lowers_confidence():
+    tasks = make_tasks()
+    p = plan(tasks, DRONES, 1.0)
+    a = evaluate(p, tasks, DRONES, Uncertainty(0.1, 0.05, bias=0.0), seed=2).confidence
+    b = evaluate(p, tasks, DRONES, Uncertainty(0.1, 0.05, bias=0.15), seed=2).confidence
+    assert b <= a
+
+
+def test_cli(tmp_path, capsys):
+    import json
+
+    from fleetplan.__main__ import main
+
+    sc = {
+        "tasks": [{"id": "a", "x": 300, "y": 100, "value": 10}, {"id": "b", "x": -200, "y": 400, "value": 7}],
+        "drones": [{"id": "d1"}],
+        "uncertainty": {"wind_sigma": 0.1},
+    }
+    f = tmp_path / "s.json"
+    f.write_text(json.dumps(sc))
+    assert main([str(f)]) == 0
+    out = json.loads(capsys.readouterr().out)
+    assert out["verdict"] == "GÜVENLİ" and out["total_value"] == 17
+    assert main([str(tmp_path / "yok.json")]) == 2

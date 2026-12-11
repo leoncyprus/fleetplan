@@ -38,7 +38,7 @@ print(p.routes, p.confidence, p.verdict())
 
 - 2D flat-world energy model; no wind direction, altitude, payload or battery aging.
 - Uncertainty parameters are assumptions; calibrate them from flight logs (e.g. PX4 logs).
-- The routing objective minimises distance, so it can leave a drone idle; add a balance term if needed.
+- The routing objective minimises distance, so it can leave a drone idle; pass `balance=` (or `--balance`) to spread work.
 - Safety margin is searched on a coarse grid (steps of 0.05).
 - Prototype, not for real flight operations.
 
@@ -46,3 +46,16 @@ print(p.routes, p.confidence, p.verdict())
 
 Calibrate Uncertainty from PX4 logs, add time windows and charging stops, add a Bayesian
 task-value model for uncertain targets.
+
+## Command line
+
+    python -m fleetplan scenario.json --target 0.95 --balance 0.5
+
+Prints the plan as JSON; exit code 0 if the target confidence is met, 1 if not, 2 on bad input.
+
+## Calibrate from flight logs
+
+```python
+from fleetplan import calibrate_uncertainty
+unc = calibrate_uncertainty(observed_wh=[...], predicted_wh=[...])  # one pair per flight
+```
