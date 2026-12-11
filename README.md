@@ -23,6 +23,13 @@ until a target confidence (default 95%) is met.
 
 Architecture: [docs/architecture.md](docs/architecture.md). Companion library: [telemetrycrypt](https://github.com/leoncyprus/telemetrycrypt).
 
+## Open work
+
+- Close the calibration loop with real flights: logs from a vehicle with a current sensor and a working EKF2 wind estimate, plus a mapping from each flight's planned route to `predict_wh`.
+- Measure planner cost on the target onboard computer, not the cloud CPU used here.
+- Replace the simulated attacker and radio link with a hardware-in-the-loop test.
+- Independent security review of the telemetrycrypt handshake (or switch to an audited Noise IK implementation).
+
 ## Install and run
 
     pip install .[test]
