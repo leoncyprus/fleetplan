@@ -1,5 +1,7 @@
 # fleetplan
 
+[![CI](https://github.com/leoncyprus/fleetplan/actions/workflows/ci.yml/badge.svg)](https://github.com/leoncyprus/fleetplan/actions/workflows/ci.yml)
+
 Uncertainty-aware multi-drone mission planner.
 
 Most planners give one plan and no idea how likely it is to work. fleetplan plans routes with
