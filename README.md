@@ -23,6 +23,14 @@ until a target confidence (default 95%) is met.
 
 Architecture: [docs/architecture.md](docs/architecture.md). Companion library: [telemetrycrypt](https://github.com/leoncyprus/telemetrycrypt).
 
+## Disaster-response scenario (synthetic)
+
+`examples/disaster_scenario.json` is a synthetic post-earthquake scenario: 24 building clusters in a 2 km x 2 km area, value = damage priority 1-10 (higher near the epicentre), 5 drones with 26 Wh batteries. The data is invented and does not represent a real event. Generate it with `python examples/make_disaster_scenario.py`, plan it with:
+
+    python -m fleetplan examples/disaster_scenario.json --target 0.9 --balance 0.3
+
+Result: 15 of 24 clusters are covered (96 of 126 priority points) with 95% planned confidence, and every dropped cluster has priority 5 or lower. This only shows that the planner prioritises under a battery budget; it is not a validated disaster-response system.
+
 ## Open work
 
 - Close the calibration loop with real flights: logs from a vehicle with a current sensor and a working EKF2 wind estimate, plus a mapping from each flight's planned route to `predict_wh`.

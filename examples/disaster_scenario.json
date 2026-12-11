@@ -1,0 +1,199 @@
+{
+ "tasks": [
+  {
+   "id": "b00",
+   "x": 250,
+   "y": 794,
+   "value": 4,
+   "service_s": 45
+  },
+  {
+   "id": "b01",
+   "x": -550,
+   "y": -400,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b02",
+   "x": -989,
+   "y": 642,
+   "value": 2,
+   "service_s": 45
+  },
+  {
+   "id": "b03",
+   "x": -64,
+   "y": -394,
+   "value": 8,
+   "service_s": 45
+  },
+  {
+   "id": "b04",
+   "x": -490,
+   "y": -110,
+   "value": 7,
+   "service_s": 45
+  },
+  {
+   "id": "b05",
+   "x": 107,
+   "y": 991,
+   "value": 3,
+   "service_s": 45
+  },
+  {
+   "id": "b06",
+   "x": 244,
+   "y": 978,
+   "value": 1,
+   "service_s": 45
+  },
+  {
+   "id": "b07",
+   "x": -680,
+   "y": 225,
+   "value": 6,
+   "service_s": 45
+  },
+  {
+   "id": "b08",
+   "x": -929,
+   "y": 30,
+   "value": 1,
+   "service_s": 45
+  },
+  {
+   "id": "b09",
+   "x": 834,
+   "y": 258,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b10",
+   "x": -6,
+   "y": -505,
+   "value": 7,
+   "service_s": 45
+  },
+  {
+   "id": "b11",
+   "x": -615,
+   "y": 384,
+   "value": 7,
+   "service_s": 45
+  },
+  {
+   "id": "b12",
+   "x": -261,
+   "y": -993,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b13",
+   "x": -691,
+   "y": -465,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b14",
+   "x": 20,
+   "y": 694,
+   "value": 6,
+   "service_s": 45
+  },
+  {
+   "id": "b15",
+   "x": 484,
+   "y": -817,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b16",
+   "x": 16,
+   "y": 743,
+   "value": 8,
+   "service_s": 45
+  },
+  {
+   "id": "b17",
+   "x": 196,
+   "y": -881,
+   "value": 4,
+   "service_s": 45
+  },
+  {
+   "id": "b18",
+   "x": -354,
+   "y": -700,
+   "value": 6,
+   "service_s": 45
+  },
+  {
+   "id": "b19",
+   "x": -241,
+   "y": 957,
+   "value": 6,
+   "service_s": 45
+  },
+  {
+   "id": "b20",
+   "x": 210,
+   "y": 276,
+   "value": 7,
+   "service_s": 45
+  },
+  {
+   "id": "b21",
+   "x": -698,
+   "y": -119,
+   "value": 5,
+   "service_s": 45
+  },
+  {
+   "id": "b22",
+   "x": -195,
+   "y": -807,
+   "value": 6,
+   "service_s": 45
+  },
+  {
+   "id": "b23",
+   "x": -570,
+   "y": 344,
+   "value": 7,
+   "service_s": 45
+  }
+ ],
+ "drones": [
+  {
+   "id": "d1",
+   "battery_wh": 26.0
+  },
+  {
+   "id": "d2",
+   "battery_wh": 26.0
+  },
+  {
+   "id": "d3",
+   "battery_wh": 26.0
+  },
+  {
+   "id": "d4",
+   "battery_wh": 26.0
+  },
+  {
+   "id": "d5",
+   "battery_wh": 26.0
+  }
+ ],
+ "uncertainty": {
+  "wind_sigma": 0.25,
+  "leg_sigma": 0.05,
+  "bias": 0.0
+ }
+}
