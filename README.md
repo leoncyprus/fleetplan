@@ -114,3 +114,15 @@ Aynı 40 senaryo, uyarlanabilir mod, telemetrycrypt 0.2.0 ile (`python examples/
 | oturum kurulumu / drone | 0 | ~510 bayt (nominal 256, %30 kayıplı kanalda yeniden gönderimle), ~1 ms CPU |
 
 Görev sonucu iki modda aynıdır; fark güvenliktedir. Sabit anahtarda kayıtlı telemetri anahtar sızınca geriye dönük çözülür. El sıkışmada oturum anahtarları geçici X25519 anahtarlarından türer ve bu anahtarlar silinir, yani uzun vadeli kimlik anahtarları sızsa da eski oturumlar çözülemez. "Çözülemez" sonucu yapısaldır (bellekte geçici özel anahtar kalmadığı denetlenir), kırma denemesi değildir. CPU süresi bulut makinesinde ölçüldü, gömülü işlemcide farklı olur. El sıkışma tasarımı denetlenmemiştir; üretim için denetlenmiş bir Noise IK uygulaması önerilir.
+
+## PX4 loglarından kalibrasyon
+
+`fleetplan.px4`, PX4 `.ulg` loglarından (`battery_status` ve `estimator_wind` konuları) uçuş başına harcanan enerjiyi ve ortalama rüzgârı çıkarır; `calibrate_from_flights` planlayıcının öngördüğü enerjiyle gerçeği karşılaştırıp `bias` ve `wind_sigma` üretir (`pip install ".[px4]"`).
+
+```python
+from fleetplan.px4 import summarize_file, calibrate_from_flights
+flights = [summarize_file(p) for p in ["a.ulg", "b.ulg"]]
+unc = calibrate_from_flights(flights, predict_wh=lambda f: planner_estimate(f))
+```
+
+Durum: okuyucu ve kalibrasyon sentetik log nesneleriyle test edildi (bilinen bias ve sigma geri bulunuyor). Gerçek bir `.ulg` dosyasıyla henüz çalıştırılmadı; alan adları PX4 sürümüne göre değişebilir.

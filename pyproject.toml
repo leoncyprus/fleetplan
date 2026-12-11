@@ -13,6 +13,7 @@ dependencies = ["ortools>=9.8", "numpy>=1.24"]
 
 [project.optional-dependencies]
 test = ["pytest"]
+px4 = ["pyulog"]
 demo = ["telemetrycrypt @ git+https://github.com/leoncyprus/telemetrycrypt.git"]
 
 [tool.setuptools.packages.find]
