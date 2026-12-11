@@ -46,3 +46,26 @@ def test_no_fault_no_replan(setup):
     sc2.drop_prob = 0.0
     r = run_mission(sc2, ip, seed=1, adaptive=True)
     assert r.replans == 0 and r.value == r.total_value and not r.lost
+
+
+def test_handshake_mode_same_mission_outcome(setup):
+    sc, ip = setup
+    a = run_mission(sc, ip, seed=2, handshake=False)
+    b = run_mission(sc, ip, seed=2, handshake=True)
+    assert (a.value, a.lost, a.sent, a.dropped) == (b.value, b.lost, b.sent, b.dropped)
+
+
+def test_handshake_mode_rejects_mitm_and_packet_attacks(setup):
+    sc, ip = setup
+    b = run_mission(sc, ip, seed=4, handshake=True)
+    assert b.hs_mitm_rejected == 1
+    assert b.replay_rejected + b.tamper_rejected == b.attacks_injected > 0
+    assert b.hs_bytes > 0 and b.hs_ms > 0
+
+
+def test_key_leak_decrypts_everything_with_fixed_key_but_handshake_keeps_no_ephemeral(setup):
+    sc, ip = setup
+    a = run_mission(sc, ip, seed=1, handshake=False)
+    b = run_mission(sc, ip, seed=1, handshake=True)
+    assert a.leak_total > 0 and a.leak_decrypted == a.leak_total
+    assert b.leak_decrypted == 0 and b.ephemeral_retained is False

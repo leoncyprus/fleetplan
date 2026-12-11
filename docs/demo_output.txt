@@ -12,15 +12,29 @@ görev değeri=171, güven=%97.2, bırakılan=[]
 
 == 40 FARKLI RÜZGÂR/KAYIP SENARYOSU ==
   metrik                               plansız   uyarlanabilir
-  ortalama tamamlanan değer              168.0           162.2
+  ortalama tamamlanan değer              168.0           162.4
   kaybedilen drone / görev                0.75            0.40
   boşa tekrarlanan görev / görev          0.00            0.70
 
-  Takas: uyarlanabilir mod ortalama 5.8 puan görev değerinden vazgeçip 0.35 drone kurtarıyor.
-  Kayıp bir drone 17 puandan pahalıysa uyarlanabilir mod kazanır (bir görev ortalama 12.2 puan).
+  Takas: uyarlanabilir mod ortalama 5.6 puan görev değerinden vazgeçip 0.35 drone kurtarıyor.
+  Kayıp bir drone 16 puandan pahalıysa uyarlanabilir mod kazanır (bir görev ortalama 12.2 puan).
 
 == ŞİFRELİ TELEMETRİ (telemetrycrypt) ==
-  gönderilen paket=660, kanalda kaybolan=208
+  gönderilen paket=661, kanalda kaybolan=208
   saldırgan paketi=80, reddedilen: tekrar=40, sahte/bozuk=40
-  paket başına ek yük=49 bayt, şifreleme+çözme ort.=18 µs
-  yeniden planlama süresi ort.=678 ms, yeniden plan güveni ort.=%98.0
+  paket başına ek yük=49 bayt, şifreleme+çözme ort.=19 µs
+  yeniden planlama süresi ort.=677 ms, yeniden plan güveni ort.=%98.1
+
+== ANAHTAR YÖNETİMİ: SABİT ANAHTAR vs EL SIKIŞMA (40 senaryo, uyarlanabilir mod) ==
+  metrik                                             sabit anahtar                            el sıkışma
+  ortalama tamamlanan değer                                  162.4                                 162.4
+  kaybedilen drone / görev                                    0.40                                  0.40
+  paket saldırısı reddi (tekrar+sahte)                       80/80                                 80/80
+  el sıkışmaya araya girme reddi              yok (el sıkışma yok)                                 40/40
+  anahtar sızarsa çözülen kayıtlı paket             %100 (661/661)      geçici anahtar kalan görev: 0/40
+  paket başına ek yük                                      49 bayt                               49 bayt
+  oturum kurulumu / drone (bayt)                                 0                     510 (nominal 256)
+  oturum kurulumu / drone (CPU)                                  0                                1.0 ms
+  el sıkışma yeniden gönderimi / görev                           -               6.1 (%30 kayıplı kanal)
+  Not: sabit anahtarda sızıntı = ana anahtar; el sıkışmada sızan = uzun vadeli kimlik anahtarları.
+  El sıkışma modunda 'sızıntı sonrası çözülemez' sonucu yapısaldır (geçici anahtarlar silinir), deneysel bir kırma denemesi değildir.

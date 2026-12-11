@@ -49,4 +49,27 @@ print(f"  paket başına ek yük={adap['crypto_overhead_bytes']} bayt, "
       f"şifreleme+çözme ort.={adap['crypto_us_per_packet']:.0f} µs")
 print(f"  yeniden planlama süresi ort.={adap['mean_replan_ms']:.0f} ms, "
       f"yeniden plan güveni ort.=%{adap['mean_replan_confidence'] * 100:.1f}")
+
+print(f"\n== ANAHTAR YÖNETİMİ: SABİT ANAHTAR vs EL SIKIŞMA ({len(SEEDS)} senaryo, uyarlanabilir mod) ==")
+hs = aggregate(sc, SEEDS, adaptive=True, initial=ip, handshake=True)
+fx = adap
+frac = fx["leak_decrypted"] / max(fx["leak_total"], 1)
+rows = [
+    ("ortalama tamamlanan değer", f"{fx['mean_value']:.1f}", f"{hs['mean_value']:.1f}"),
+    ("kaybedilen drone / görev", f"{fx['drones_lost_per_run']:.2f}", f"{hs['drones_lost_per_run']:.2f}"),
+    ("paket saldırısı reddi (tekrar+sahte)", f"{fx['replay_rejected'] + fx['tamper_rejected']}/{fx['attacks_injected']}",
+     f"{hs['replay_rejected'] + hs['tamper_rejected']}/{hs['attacks_injected']}"),
+    ("el sıkışmaya araya girme reddi", "yok (el sıkışma yok)", f"{hs['hs_mitm_rejected']}/{len(SEEDS)}"),
+    ("anahtar sızarsa çözülen kayıtlı paket", f"%{frac * 100:.0f} ({fx['leak_decrypted']}/{fx['leak_total']})",
+     f"geçici anahtar kalan görev: {hs['ephemeral_retained_runs']}/{len(SEEDS)}"),
+    ("paket başına ek yük", f"{fx['crypto_overhead_bytes']} bayt", f"{hs['crypto_overhead_bytes']} bayt"),
+    ("oturum kurulumu / drone (bayt)", "0", f"{hs['hs_bytes_per_drone']:.0f} (nominal 256)"),
+    ("oturum kurulumu / drone (CPU)", "0", f"{hs['hs_ms_per_drone']:.1f} ms"),
+    ("el sıkışma yeniden gönderimi / görev", "-", f"{hs['hs_retransmissions_per_run']:.1f} (%30 kayıplı kanal)"),
+]
+print(f"  {'metrik':40s}{'sabit anahtar':>24s}{'el sıkışma':>38s}")
+for n, a, b in rows:
+    print(f"  {n:40s}{a:>24s}{b:>38s}")
+print("  Not: sabit anahtarda sızıntı = ana anahtar; el sıkışmada sızan = uzun vadeli kimlik anahtarları.")
+print("  El sıkışma modunda 'sızıntı sonrası çözülemez' sonucu yapısaldır (geçici anahtarlar silinir), deneysel bir kırma denemesi değildir.")
 sys.exit(0)

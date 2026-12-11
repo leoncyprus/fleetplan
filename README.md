@@ -95,3 +95,20 @@ unc = calibrate_uncertainty(observed_wh=[...], predicted_wh=[...])  # one pair p
 ## License
 
 MIT, see LICENSE.
+
+
+## Anahtar yönetimi karşılaştırması: sabit anahtar vs el sıkışma
+
+Aynı 40 senaryo, uyarlanabilir mod, telemetrycrypt 0.2.0 ile (`python examples/mission_demo.py`):
+
+| metrik | sabit anahtar | el sıkışma |
+|---|---|---|
+| ortalama tamamlanan değer | 162.4 | 162.4 |
+| kaybedilen drone / görev | 0.40 | 0.40 |
+| paket saldırısı reddi (tekrar + sahte) | 80/80 | 80/80 |
+| el sıkışmaya araya girme (MITM) reddi | yok | 40/40 |
+| ana anahtar sızarsa çözülen kayıtlı paket | %100 (661/661) | geçici anahtar bellekte kalan görev: 0/40 |
+| paket başına ek yük | 49 bayt | 49 bayt |
+| oturum kurulumu / drone | 0 | ~510 bayt (nominal 256, %30 kayıplı kanalda yeniden gönderimle), ~1 ms CPU |
+
+Görev sonucu iki modda aynıdır; fark güvenliktedir. Sabit anahtarda kayıtlı telemetri anahtar sızınca geriye dönük çözülür. El sıkışmada oturum anahtarları geçici X25519 anahtarlarından türer ve bu anahtarlar silinir, yani uzun vadeli kimlik anahtarları sızsa da eski oturumlar çözülemez. "Çözülemez" sonucu yapısaldır (bellekte geçici özel anahtar kalmadığı denetlenir), kırma denemesi değildir. CPU süresi bulut makinesinde ölçüldü, gömülü işlemcide farklı olur. El sıkışma tasarımı denetlenmemiştir; üretim için denetlenmiş bir Noise IK uygulaması önerilir.
